@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, Fragment, useContext, useEffect, useState } from "react";
 import { SV, SVC, PG, SOL, IND, VAL, PR, JR, CS, ST, WA, TN, OTHER } from "./data";
 import EnquiryForm, { fmt } from "./Form.jsx";
 import { initCanvases } from "./canvas.js";
@@ -38,7 +38,7 @@ const Talk = ({ children, className = "b", custom }) => {
   const { openModal } = useContext(Ctx);
   return <a className={className} href="#contact" onClick={(e) => { e.preventDefault(); openModal(custom ? { sel: [OTHER], pkg: "Custom quotation" } : {}); }}>{children}</a>;
 };
-const PageHead = ({ eb, h1, p }) => (<div className="ph"><Geo /><div className="w"><span className="eb">{eb}</span><h1>{h1}</h1>{p && <p>{p}</p>}</div></div>);
+const PageHead = ({ eb, h1, p, sm }) => (<div className={"ph" + (sm ? " ph-sm" : "")}><Geo /><div className="w"><span className="eb">{eb}</span><h1>{h1}</h1>{p && <p>{p}</p>}</div></div>);
 const Band = ({ label, items, id }) => (<div className={id}><p>{label}</p><div className="cpr">{[...items, ...items].map((x, k) => <div className="cpt" key={k}><svg viewBox="0 0 48 48">{IC[k % 4]}</svg>{x}</div>)}</div></div>);
 
 /* ---------- pricing card ---------- */
@@ -123,15 +123,69 @@ const About = () => (<>
   <div className="s"><div className="w"><div className="gr"><div className="cd rv"><h3>Our mission</h3><p className="mut" style={{ marginTop: 10 }}>To make business support practical, organized and dependable through intelligent solutions, operational excellence and actionable business insights.</p></div><div className="cd rv"><h3>Our vision</h3><p className="mut" style={{ marginTop: 10 }}>To become a trusted business support and solutions partner, empowering organizations to improve performance, embrace innovation and achieve sustainable growth.</p></div></div>
     <h2 style={{ margin: "70px 0 28px", fontSize: "clamp(1.8rem,3.4vw,2.7rem)" }}>Our core values</h2><div className="gr">{VAL.map((v) => <div className="cd rv" key={v[0]}><h3>{v[0]}</h3><p className="mut" style={{ marginTop: 8 }}>{v[1]}</p></div>)}</div></div></div></>);
 const Services = () => (<><PageHead eb="Services" h1={<>Business support, <em>organized.</em></>} p="Creating long-term value for businesses and customers. Each service links to its packages and pricing." /><div className="s"><div className="w svl">{SVC.map((si, di) => <ServiceCard key={SV[si][0]} s={SV[si]} i={si} n={di} />)}</div></div></>);
-const Solutions = () => (<><PageHead eb="Business Solutions" h1={<>Smarter solutions for <em>modern challenges.</em></>} p="Practical solutions that help startups, SMEs, agencies and growing organizations improve operations, organize business information and strengthen their processes." />
-  <div className="s"><div className="w gr sec3">{SOL.map((x, i) => <div className="cd rv" key={x[0]}><div className="tile"><Pat i={i + 2} /></div><h3>{x[0]}</h3><p className="mut" style={{ marginTop: 8 }}>{x[1]}</p></div>)}</div></div>
-  <div className="s soft"><div className="w"><span className="eb">Industries we support</span><div className="gr">{IND.map((x) => <div className="cd rv" key={x}><h3>{x}</h3></div>)}</div></div></div>
-  <div className="cta"><div className="w s"><h2>Tell us about your challenges and objectives.</h2><Talk>Request a Custom Business Solution</Talk></div></div></>);
-const Pricing = () => (<><PageHead eb="Service Packages & Pricing" h1={<>Clear packages. <em>Transparent pricing.</em></>} p="All prices are in Bangladeshi Taka (BDT). Choose Basic, Standard or Premium on any service and the price and scope update instantly." />
-  <div className="s"><div className="w">
-    {PG.map((g) => <div key={g[0]} className="pg-sec"><h3 className="gh">{g[0]}</h3><div className="pgr">{SV.slice(g[1], g[2]).map((s, j) => <PackageCard key={s[0]} s={s} i={g[1] + j} />)}</div></div>)}
-    <div className="cd hot" style={{ marginTop: 50, display: "flex", gap: 24, alignItems: "center", justifyContent: "space-between", flexWrap: "wrap" }}><div><h3>Need something different?</h3><p style={{ marginTop: 8, color: "#d0d0d0", maxWidth: 620 }}>Every business has different requirements. If your needs don’t match a listed package, request a custom quotation.</p></div><Talk custom>Request a Custom Quotation</Talk></div>
-    <p className="mut" style={{ fontSize: 13, marginTop: 18 }}>Requests are enquiries only; this is not a booking or payment system. Final scope and inclusions are confirmed in your proposal.</p></div></div></>);
+const Solutions = () => (<>
+  <PageHead sm eb="Business Solutions" h1={<>Smarter solutions for <em>modern challenges.</em></>} p="Practical solutions for startups, SMEs, agencies and growing organizations." />
+  <div className="s s-sm"><div className="w">
+    <div className="sol-grid">{SOL.map((x, i) => (
+      <div className="cd sol-cd rv" key={x[0]}>
+        <span className="sol-n">{n2(i)}</span>
+        <div><h3>{x[0]}</h3><p className="mut">{x[1]}</p></div>
+      </div>
+    ))}</div>
+    <div className="ind-bar">
+      <span className="eb">Industries we support</span>
+      <div className="ind-pills">{IND.map((x) => <span className="ind-pill" key={x}>{x}</span>)}</div>
+    </div>
+    <div className="cd hot cta-bar">
+      <div><h3>Tell us about your challenges and objectives.</h3><p>Get a tailored business support plan built around your workflow.</p></div>
+      <Talk>Request a Custom Business Solution</Talk>
+    </div>
+  </div></div>
+</>);
+function Pricing() {
+  const { req } = useContext(Ctx);
+  const uShort = { month: "Monthly", "one-time": "One-time", package: "Per pkg" };
+  return (<>
+    <PageHead sm eb="Service Packages & Pricing" h1={<>Clear packages. <em>Transparent pricing.</em></>} p="All prices in BDT. Click any tier to request that package." />
+    <div className="s s-sm"><div className="w">
+      <div className="ptbl-wrap">
+        <table className="ptbl">
+          <thead>
+            <tr><th>Service</th><th>Billing</th><th>Basic</th><th className="pop">Standard <small>Popular</small></th><th>Premium</th></tr>
+          </thead>
+          <tbody>
+            {PG.map((g) => (
+              <Fragment key={g[0]}>
+                <tr className="ptbl-g"><td colSpan={5}>{g[0]}</td></tr>
+                {SV.slice(g[1], g[2]).map((s, j) => {
+                  const idx = g[1] + j, u = s[3];
+                  return (
+                    <tr key={s[0]} id={"pk" + idx} className="ptbl-r">
+                      <td className="ptbl-sv"><span className="ptbl-num">{n2(idx)}</span><b>{s[0]}</b></td>
+                      <td className="ptbl-u">{uShort[u]}</td>
+                      {[0, 1, 2].map((t) => (
+                        <td key={t} className={t === 1 ? "pop" : undefined}>
+                          <button type="button" className="ptier" onClick={() => req(idx, t)}>
+                            <b>{u === "one-time" && t === 0 ? "From " : ""}{fmt(s[4][t][1])}</b>
+                            <span>{s[4][t][0]}</span>
+                          </button>
+                        </td>
+                      ))}
+                    </tr>
+                  );
+                })}
+              </Fragment>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <div className="cd hot cta-bar">
+        <div><h3>Need something different?</h3><p>Enquiries only — final scope and inclusions are confirmed in your proposal.</p></div>
+        <Talk custom>Request a Custom Quotation</Talk>
+      </div>
+    </div></div>
+  </>);
+}
 const Process = () => (<><PageHead eb="Our Process" h1={<>A smarter approach to <em>business solutions.</em></>} p="A structured and transparent process built on clear communication, organized execution and continuous improvement." />
   <div className="s"><div className="w pc">{PR.map((x, i) => <div className="cd rv" key={x[0]} style={{ transitionDelay: i * 0.1 + "s" }}><b>{n2(i)}</b><h3>{x[0]}</h3><p>{x[1]}</p><ul className="fl" style={{ margin: "14px 0 0" }}>{x[2].map((b) => <li key={b}>{b}</li>)}</ul></div>)}</div></div>
   <div className="s soft"><div className="w ci" style={{ marginBottom: 0 }}><span className="eb">Our commitment</span><h2>Clear Communication. Organized Work. Reliable Support.</h2><i className="bar" /><p className="mut">We aim to make business support simpler, more structured and more effective through practical solutions and a professional working approach.</p></div></div>
