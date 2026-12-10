@@ -72,15 +72,15 @@ function PackageCard({ s, i }) {
 function ServiceCard({ s, i, n }) {
   const { go, setFocusPk } = useContext(Ctx);
   return (
-    <article className="cd sv rv" id={"sv" + i}>
-      <div className="sv-num">{n2(n ?? i)}</div>
-      <div className="sv-body">
+    <div className="svc" id={"sv" + i}>
+      <span className="svc-num">{n2(n ?? i)}</span>
+      <div className="svc-main">
         <h3>{s[0]}</h3>
-        <p>{s[1]}</p>
-        <ul className="fl">{s[2].map((b) => <li key={b}>{b}</li>)}</ul>
-        <a className="tl2" href="#pricing" onClick={(e) => { e.preventDefault(); setFocusPk(i); go("pricing"); }}>View packages &amp; pricing →</a>
+        <p className="svc-desc">{s[1]}</p>
       </div>
-    </article>
+      <ul className="svc-list">{s[2].map((b) => <li key={b}>{b}</li>)}</ul>
+      <a className="svc-link" href="#pricing" onClick={(e) => { e.preventDefault(); setFocusPk(i); go("pricing"); }}>View pricing →</a>
+    </div>
   );
 }
 
@@ -122,7 +122,13 @@ const About = () => (<>
   <div className="s soft"><div className="w g2"><div className="cd hot rv"><span className="eb" style={{ color: "var(--teal)" }}>Founder</span><h3 style={{ fontSize: "1.8rem" }}>Kazi Mazharul Islam</h3><p style={{ marginTop: 6, color: "#d0d0d0" }}>Founder | Mazharul Intelligence</p></div><div className="mut"><p>Mazharul Intelligence was founded by Kazi Mazharul Islam with a vision to help businesses grow through intelligent solutions, organized operations and strategic support.</p><p style={{ marginTop: 14 }}>His professional background in business operations, finance administration, customer coordination, travel operations and data reporting contributes to the practical and service-oriented approach of Mazharul Intelligence.</p></div></div></div>
   <div className="s"><div className="w"><div className="gr"><div className="cd rv"><h3>Our mission</h3><p className="mut" style={{ marginTop: 10 }}>To make business support practical, organized and dependable through intelligent solutions, operational excellence and actionable business insights.</p></div><div className="cd rv"><h3>Our vision</h3><p className="mut" style={{ marginTop: 10 }}>To become a trusted business support and solutions partner, empowering organizations to improve performance, embrace innovation and achieve sustainable growth.</p></div></div>
     <h2 style={{ margin: "70px 0 28px", fontSize: "clamp(1.8rem,3.4vw,2.7rem)" }}>Our core values</h2><div className="gr">{VAL.map((v) => <div className="cd rv" key={v[0]}><h3>{v[0]}</h3><p className="mut" style={{ marginTop: 8 }}>{v[1]}</p></div>)}</div></div></div></>);
-const Services = () => (<><PageHead eb="Services" h1={<>Business support, <em>organized.</em></>} p="Creating long-term value for businesses and customers. Each service links to its packages and pricing." /><div className="s"><div className="w svl">{SVC.map((si, di) => <ServiceCard key={SV[si][0]} s={SV[si]} i={si} n={di} />)}</div></div></>);
+const Services = () => (<>
+  <PageHead sm eb="Services" h1={<>Creating long-term value for <em>businesses and customers.</em></>} />
+  <div className="s s-sm"><div className="w"><div className="svc-panel">
+    <div className="svc-head"><span /><span>Service</span><span>What&rsquo;s included</span><span>Pricing</span></div>
+    {SVC.map((si, di) => <ServiceCard key={SV[si][0]} s={SV[si]} i={si} n={di} />)}
+  </div></div></div>
+</>);
 const Solutions = () => (<>
   <PageHead sm eb="Business Solutions" h1={<>Smarter solutions for <em>modern challenges.</em></>} p="Practical solutions for startups, SMEs, agencies and growing organizations." />
   <div className="s s-sm"><div className="w">
